@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
-	"strings"
 	"sync"
 
 	colorable "github.com/mattn/go-colorable"
@@ -287,16 +286,21 @@ func main() {
 		}
 
 		if updateStatus {
+			childFlags := slices.Clone(flags)
+			if bypassAdminCheck {
+				childFlags = append(childFlags, "--bypass-admin")
+			}
+
 			spotStat := spotifystatus.Get(spotifyPath)
 			cmds := []string{"backup", "apply"}
 			if !spotStat.IsBackupable() {
 				cmds = append([]string{"restore"}, cmds...)
 			}
 
-			cmd := exec.Command(ex, cmds...)
+			cmd := exec.Command(ex, append(slices.Clone(childFlags), cmds...)...)
 			utils.CmdScanner(cmd)
 
-			cmd = exec.Command(ex, strings.Join(commands[:], " "))
+			cmd = exec.Command(ex, append(slices.Clone(childFlags), commands...)...)
 			utils.CmdScanner(cmd)
 		}
 

@@ -35,20 +35,24 @@ func EditConfig(args []string) {
 	}
 }
 
+func padRight(name string, width int) string {
+	return name + strings.Repeat(" ", max(width-len(name), 1))
+}
+
 // DisplayAllConfig displays all configs in all sections
 func DisplayAllConfig() {
 	maxLen := 30
 	utils.PrintBold("Settings")
 	for _, key := range settingSection.Keys() {
 		name := key.Name()
-		log.Println(name + strings.Repeat(" ", maxLen-len(name)) + key.Value())
+		log.Println(padRight(name, maxLen) + key.Value())
 	}
 
 	log.Println()
 	utils.PrintBold("Preprocesses")
 	for _, key := range preprocSection.Keys() {
 		name := key.Name()
-		log.Println(name + strings.Repeat(" ", maxLen-len(name)) + key.Value())
+		log.Println(padRight(name, maxLen) + key.Value())
 	}
 
 	log.Println()
@@ -61,10 +65,10 @@ func DisplayAllConfig() {
 			if listLen == 0 {
 				log.Println(name)
 			} else {
-				log.Println(name + strings.Repeat(" ", maxLen-len(name)) + strings.Join(list, " | "))
+				log.Println(padRight(name, maxLen) + strings.Join(list, " | "))
 			}
 		} else {
-			log.Println(name + strings.Repeat(" ", maxLen-len(name)) + key.Value())
+			log.Println(padRight(name, maxLen) + key.Value())
 		}
 	}
 
@@ -72,7 +76,7 @@ func DisplayAllConfig() {
 	utils.PrintBold("Backup")
 	for _, key := range backupSection.Keys() {
 		name := key.Name()
-		log.Println(name + strings.Repeat(" ", maxLen-len(name)) + key.Value())
+		log.Println(padRight(name, maxLen) + key.Value())
 	}
 }
 

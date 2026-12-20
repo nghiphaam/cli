@@ -25,8 +25,8 @@ func Update(currentVersion string) bool {
 	}
 
 	utils.PrintInfo("Latest release: " + tagName)
-	var assetURL string = "https://github.com/spicetify/cli/releases/download/v" + tagName + "/spicetify-" + tagName + "-" + runtime.GOOS + "-"
-	var location string = os.TempDir() + "/spicetify-" + tagName
+	assetURL := "https://github.com/spicetify/cli/releases/download/v" + tagName + "/spicetify-" + tagName + "-" + runtime.GOOS + "-"
+	location := filepath.Join(os.TempDir(), "spicetify-"+tagName)
 
 	if runtime.GOARCH == "386" && runtime.GOOS == "windows" {
 		assetURL += "x32"
@@ -72,12 +72,17 @@ func Update(currentVersion string) bool {
 	defer resp2.Body.Close()
 
 	_, err = io.Copy(out, resp2.Body)
+	if err == nil {
+		err = out.Close()
+	}
 	if err != nil {
 		resp2.Body.Close()
 		out.Close()
+		os.Remove(location)
 		spinner.Fail("Failed to download Spicetify")
 		utils.Fatal(err)
 	}
+	defer os.Remove(location)
 	spinner.Success("Downloaded Spicetify")
 
 	exe, err := os.Executable()

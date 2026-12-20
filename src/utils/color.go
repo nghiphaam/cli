@@ -76,9 +76,10 @@ type Color interface {
 func ParseColor(raw string) Color {
 	var red, green, blue int64
 
-	if strings.HasPrefix(raw, "${") {
-		endIndex := len(raw) - 1
-		raw = raw[2:endIndex]
+	raw = strings.TrimSpace(raw)
+
+	if strings.HasPrefix(raw, "${") && strings.HasSuffix(raw, "}") {
+		raw = raw[2 : len(raw)-1]
 
 		// From XResources database
 		if strings.HasPrefix(raw, "xrdb:") {
@@ -95,13 +96,12 @@ func ParseColor(raw string) Color {
 		list := strings.SplitN(raw, ",", 3)
 		list = append(list, "255", "255")
 
-		red = stringToInt(list[0], 10)
-		green = stringToInt(list[1], 10)
-		blue = stringToInt(list[2], 10)
+		red = stringToInt(strings.TrimSpace(list[0]), 10)
+		green = stringToInt(strings.TrimSpace(list[1]), 10)
+		blue = stringToInt(strings.TrimSpace(list[2]), 10)
 
 	} else {
-		re := regexp.MustCompile("[a-fA-F0-9]+")
-		hex := re.FindString(raw)
+		hex := getRegexp("[a-fA-F0-9]+").FindString(raw)
 
 		// Support short hex color form e.g. #fff, #121
 		if len(hex) == 3 {
@@ -185,8 +185,8 @@ func fromXResources(input string) string {
 	//   xrdb:color1
 	//   xrdb:color2:#f0c
 	//   xrdb:color5:40,50,60
-	queries := strings.Split(input, ":")
-	if len(queries[1]) == 0 {
+	queries := strings.SplitN(input, ":", 3)
+	if len(queries) < 2 || len(queries[1]) == 0 {
 		PrintError(`"` + input + `": Wrong XResources lookup syntax`)
 		os.Exit(0)
 	}

@@ -75,14 +75,7 @@ func Unzip(src, dest string) error {
 		if f.FileInfo().IsDir() {
 			os.MkdirAll(fpath, 0700)
 		} else {
-			var fdir string
-			if lastIndex := strings.LastIndex(fpath, string(os.PathSeparator)); lastIndex > -1 {
-				fdir = fpath[:lastIndex]
-			}
-
-			err = os.MkdirAll(fdir, 0700)
-			if err != nil {
-				log.Fatal(err)
+			if err := os.MkdirAll(filepath.Dir(fpath), 0700); err != nil {
 				return err
 			}
 

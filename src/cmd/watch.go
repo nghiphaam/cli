@@ -16,6 +16,7 @@ const debuggerStartTimeout = 30 * time.Second
 var (
 	debuggerURL    string
 	autoReloadFunc func()
+	debuggerOnce   sync.Once
 	watchQueue     chan func()
 	watchQueueOnce sync.Once
 )
@@ -123,7 +124,7 @@ func WatchExtensions(extName []string, liveUpdate bool) {
 	var extPathList []string
 
 	for _, v := range extNameList {
-		extPath, err := utils.GetExtensionPath(v)
+		_, extPath, err := resolveExtension(v)
 		if err != nil {
 			utils.PrintError(`Extension "` + v + `" not found.`)
 			continue
@@ -235,6 +236,10 @@ func isValidForWatching() bool {
 }
 
 func startDebugger() {
+	debuggerOnce.Do(initDebugger)
+}
+
+func initDebugger() {
 	if len(utils.GetDebuggerPath()) == 0 {
 		EnableDevTools()
 		SpotifyRestart("--remote-debugging-port=9222", "--remote-allow-origins=*")

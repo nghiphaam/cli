@@ -168,11 +168,16 @@ func InitSetting() {
 		overwriteAssets = err == nil
 	}
 
-	var err error
-	colorCfg, err = loadColorConfig(colorPath)
-	if err != nil {
-		utils.PrintError("Cannot open file " + colorPath)
-		replaceColors = false
+	// Still loaded when replace_colors is off: spicetify-config.json needs its schemes
+	colorCfg = nil
+	if _, err := os.Stat(colorPath); err == nil {
+		parsed, err := loadColorConfig(colorPath)
+		if err != nil {
+			utils.PrintError("Cannot parse file " + colorPath + ": " + err.Error())
+			replaceColors = false
+		} else {
+			colorCfg = parsed
+		}
 	}
 
 	if !replaceColors {

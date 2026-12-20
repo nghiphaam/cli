@@ -55,7 +55,7 @@ func ReadStringFromUTF16Binary(inputFile string, startMarker []byte, endMarker [
 
 	// Adjust indices to be byte offsets in the original file
 	originalStartIdx := 2 + startIdx
-	originalEndIdx := 2 + endIdx + len(stringContentBytes)
+	originalEndIdx := originalStartIdx + len(stringContentBytes)
 	return string(decodedStringBytes), originalStartIdx, originalEndIdx, nil
 }
 

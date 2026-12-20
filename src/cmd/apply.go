@@ -231,8 +231,20 @@ func refreshThemeJS() {
 	}
 }
 
+func resolveExtension(entry string) (string, string, error) {
+	if filepath.IsAbs(entry) {
+		return filepath.Base(entry), entry, nil
+	}
+
+	extName := entry
+	if !strings.HasSuffix(extName, ".js") && !strings.HasSuffix(extName, ".mjs") {
+		extName += ".js"
+	}
+	extPath, err := utils.GetExtensionPath(extName)
+	return extName, extPath, err
+}
+
 func pushExtensions(destExt string, list ...string) {
-	var err error
 	var dest string
 	if len(destExt) > 0 {
 		dest = filepath.Join(appDestPath, "xpui", "extensions", destExt)
@@ -241,24 +253,13 @@ func pushExtensions(destExt string, list ...string) {
 	}
 
 	for _, v := range list {
-		var extName, extPath string
-
-		if filepath.IsAbs(v) {
-			extName = filepath.Base(v)
-			extPath = v
-		} else {
-			extName = v
-			if !strings.Contains(extName, ".js") && !strings.Contains(extName, ".mjs") {
-				extName = extName + ".js"
-			}
-			extPath, err = utils.GetExtensionPath(extName)
-			if err != nil {
-				utils.PrintError(`Extension "` + extName + `" not found`)
-				continue
-			}
+		extName, extPath, err := resolveExtension(v)
+		if err != nil {
+			utils.PrintError(`Extension "` + extName + `" not found`)
+			continue
 		}
 
-		if err = utils.CopyFile(extPath, dest); err != nil {
+		if err := utils.CopyFile(extPath, dest); err != nil {
 			utils.PrintError(err.Error())
 			continue
 		}
@@ -266,7 +267,7 @@ func pushExtensions(destExt string, list ...string) {
 		if strings.HasSuffix(extName, ".mjs") {
 			utils.ModifyFile(filepath.Join(dest, extName), func(content string) string {
 				lines := strings.Split(content, "\n")
-				for i := 0; i < len(lines); i++ {
+				for i := 0; i < len(lines)-1; i++ {
 					mapping := utils.FindSymbol("", lines[i], []string{
 						`//\s*spicetify_map\{(.+?)\}\{(.+?)\}`,
 					})
